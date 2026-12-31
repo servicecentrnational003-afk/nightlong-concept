@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightlong, a dinner from sunset to sunrise</title>
+<meta name="description" content="One table in a field, sixty-four seats, six courses between sunset and sunrise. A design concept for a fictional restaurant.">
+<meta name="theme-color" content="#121f52">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%23121f52'/><rect x='13' y='15' width='6' height='12' fill='%23efe6d2'/><path d='M16 4c4 5 4 9 0 10-4-1-4-5 0-10z' fill='%23ffa530'/></svg>">
+<style>
+@font-face{font-family:Ysabeau;src:url(fonts/ysabeau-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+:root{--p:0;--night:#101a42;--ink:#14204a;--morning:#cfe1f0;--yolk:#ffa21f;--wax:#f3ead8;--edge:max(4vw,20px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{font:450 18px/1.5 Ysabeau,"Gill Sans",sans-serif;color:var(--ink);font-feature-settings:"lnum"}
+h1,h2,h3{font-weight:300;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:4px;border-radius:4px}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--yolk);color:#2b1600;font-weight:650;text-decoration:none;cursor:pointer}
+.go:hover{background:#ffb64d}
+
+#film{position:relative;height:1350vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff;background:linear-gradient(#3d68a4,#c08f92 60%,#ff9d3c)}
+#scene{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+.ready #scene{opacity:1}.flat #scene{display:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0f2666,#0a0f2600 20%),linear-gradient(90deg,#0a0f269e,#0a0f2600 56%)}
+header,#stage article,#clock{position:absolute;z-index:2}
+header{inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:22px var(--edge)}
+.name{font-size:30px;font-weight:350;letter-spacing:-.01em;text-decoration:none}
+header .go{min-height:46px;padding:0 22px}
+#stage article{left:var(--edge);bottom:max(9vh,56px);width:min(430px,38vw);visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+#stage article.on{visibility:visible;opacity:1;transition:opacity .7s .08s}
+#stage article h2{font-size:clamp(36px,4vw,60px)}
+#stage article p{margin-top:18px;max-width:36ch;font-size:20px;line-height:1.42}
+#stage article .go{margin-top:28px}
+.hour{display:block;margin-bottom:10px;font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1}
+#stage .open{width:min(620px,44vw)}
+#stage .open h1,#stage .open h2{font-size:clamp(44px,5.4vw,88px);font-weight:250;line-height:.96}
+
+#stage .stars{width:32vw}#stage .stars h2{font-size:clamp(40px,4.6vw,76px)}
+
+/* Candle clock: the wax is the night you have left */
+#clock{right:var(--edge);top:50%;height:min(62vh,560px);transform:translateY(-50%);width:16px}
+#clock .wax{position:absolute;left:0;right:0;bottom:0;height:calc(100% - var(--p)*92%);border-radius:5px 5px 2px 2px;background:linear-gradient(#ffd9a0,var(--wax) 42px)}
+#clock .flame{position:absolute;left:50%;bottom:100%;width:15px;height:30px;margin:0 0 2px -7.5px;background:radial-gradient(ellipse at 50% 72%,#fff3cf 0 22%,#ffb03a 48%,#ff7a1a 100%);border-radius:50% 50% 48% 48%/72% 72% 30% 30%;box-shadow:0 0 26px 7px #ff9a3c80;transform-origin:50% 100%;animation:f 1.7s ease-in-out infinite alternate}
+@keyframes f{to{transform:scale(.92,1.07) rotate(1.5deg)}}
+#now{position:absolute;right:34px;bottom:100%;transform:translateY(30%);padding:2px 12px 4px;border-radius:18px;background:#0a0f26b8;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+#clock ol{list-style:none;padding:0}
+#clock li{position:absolute;right:-6px;top:calc(var(--at)*92%)}
+#clock a span{padding:2px 10px 3px;border-radius:14px;background:#0a0f26b8}
+#clock a{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:44px;margin-top:-22px;white-space:nowrap;text-decoration:none;font-size:16px}
+#clock a::after{content:"";width:28px;height:2px;background:#fff;opacity:.8}
+#clock a span{opacity:0;transition:opacity .2s;font-weight:500}
+#clock:hover a span,#clock a:focus-visible span{opacity:1}
+#clock:hover #now{opacity:0}
+#clock a[aria-current]::after{background:var(--yolk);opacity:1;height:3px}
+
+main{background:#070b18;color:#f3ead8;position:relative}
+
+/* Choosing a night: a row of real candles on the edge of the table */
+#reserve{position:relative;overflow:hidden;background:#070b18 url(img/dark.webp) 50% 0/cover no-repeat}
+#reserve::before{content:"";position:absolute;inset:0 0 auto;height:26vh;background:linear-gradient(#070b18e0,#070b1800)}
+#reserve>div,#reserve form{position:relative}
+.ask{padding:clamp(70px,12vh,130px) var(--edge) 0;display:flex;justify-content:space-between;align-items:flex-start;gap:24px 60px;flex-wrap:wrap}
+.ask h2{font-size:clamp(46px,6.6vw,108px);font-weight:250;line-height:.94;max-width:9ch}
+.ask p{max-width:34ch;font-size:20px;line-height:1.42;padding-top:.6em}
+#row{position:relative;height:clamp(330px,54vh,560px);margin:-20px 0 -46px}
+#row{z-index:2;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#row canvas{position:absolute;left:0;top:-240px;width:100%;height:calc(100% + 240px);pointer-events:none}
+#night{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+#row:has(#night:focus-visible)::after{content:"";position:absolute;inset:auto var(--edge) 0;height:3px;background:var(--yolk)}
+#tag{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;pointer-events:none;font-size:26px;line-height:1.1;font-weight:400;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#cloth{position:relative;padding:46px var(--edge) clamp(56px,9vh,100px);background:#d7dbe6 url(img/cloth.webp) 50% 0/max(100%,1500px) 100%}
+#cloth::before{content:"";position:absolute;inset:0;background:linear-gradient(#fff 0,#a9a3b4 34%,#8d8aa2 100%),radial-gradient(ellipse 720px 95% at var(--x,40%) 0,#e0893f 0,#8a4a2c 26%,#3a2f42 62%,#1d2342 100%);background-blend-mode:multiply;mix-blend-mode:multiply;transition:--x .35s}
+@property --x{syntax:"<percentage>";inherits:true;initial-value:40%}
+#cloth>*{position:relative}
+.months{position:relative;height:52px;overflow:hidden;margin:0 calc(var(--edge)*-1);font-size:17px}
+.months span{position:absolute;top:14px;transform:translateX(-50%)}
+#say2{white-space:pre-line;text-wrap:balance;margin-top:clamp(20px,4vh,44px);font-size:clamp(34px,4.5vw,72px);font-weight:300;line-height:1.06;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#deal{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px;margin-top:36px}
+.seats{display:flex;align-items:center;gap:4px;font-size:24px}
+.seats button{width:52px;height:52px;border:0;border-radius:50%;background:#f3ead8;color:#20140c;font-size:28px;line-height:1;cursor:pointer}
+.seats button:hover{background:#fff}
+.seats output{min-width:92px;text-align:center}
+#total{font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+#deal .go{min-height:60px;border-radius:30px;padding:0 32px;font-size:20px}
+#each{margin-top:18px;font-size:18px}
+#sent{margin-top:20px;max-width:52ch;font-size:20px;font-weight:600}
+
+/* Questions: each one is asked at its own hour of the night */
+#know{position:relative;min-height:100vh;min-height:max(100svh,720px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff}
+#know img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .9s,transform 5s ease-out}
+#know img.on{opacity:1;transform:none}
+#know::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#060a18e0,#060a18a8 38%,#060a1800 72%),linear-gradient(0deg,#060a18b0,#060a1800 24%)}
+#know>div,footer{position:relative;z-index:2}
+#know>div{padding:clamp(64px,11vh,120px) var(--edge) 40px}
+#know h2{font-size:24px;font-weight:450;letter-spacing:0;margin-bottom:clamp(20px,4vh,44px)}
+#know h3{letter-spacing:-.025em;line-height:1}
+#know h3 button{display:block;width:100%;max-width:max-content;padding:.13em 0;border:0;background:none;text-align:left;font-size:clamp(38px,5.6vw,92px);font-weight:250;line-height:1;letter-spacing:inherit;cursor:pointer;color:#ffffffa6;transition:color .25s}
+#know h3 button:hover,#know h3 button[aria-expanded=true]{color:#fff}
+.a{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.a.on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.a p{overflow:hidden;max-width:40ch;font-size:22px;line-height:1.42}
+.a p::before,.a p::after{content:"";display:block;height:8px}.a p::after{height:22px}
+footer{padding:20px var(--edge) 34px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:820px){
+  #film{height:1150vh}
+  #stage::after{background:linear-gradient(#0a0f2673,#0a0f2600 16%)}
+  #stage article{width:auto;right:64px;bottom:34px}
+  #stage .open{width:auto;right:var(--edge)}
+  #stage .stars{width:auto}
+  #stage article p{font-size:18px;margin-top:12px}
+  .hour{font-size:22px;margin-bottom:6px}
+  #clock{top:20svh;transform:none;height:38svh;width:11px}
+  #now{display:none}
+  #clock a span{display:none}
+  #clock a::after{width:22px}
+  #clock .flame{width:12px;height:24px;margin-left:-6px}
+  .ask p{padding-top:0;font-size:18px}
+  #row{height:max(330px,46svh);margin-top:10px}
+  #tag{font-size:21px}
+  #deal .go{width:100%;justify-content:center}
+  #know img{height:62%;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}
+  #know{background:#060a18;justify-content:flex-end}
+  #know::before{background:linear-gradient(0deg,#060a18 38%,#060a1800 78%)}
+  #know>div{padding-top:38svh}
+  .a p{font-size:19px}
+}
+@media(max-height:560px){#clock{display:none}#stage article{bottom:28px}}
+@media(prefers-reduced-motion:reduce){#clock .flame{animation:none}#stage article,#scene,#tag,#cloth::before,#know img,.a{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="film">
+  <div id="stage">
+    <canvas id="scene" role="img" aria-label="A long table laid with white linen in an open field. As you scroll, the sun sets, candles are lit, the stars turn and the sun comes up again."></canvas>
+    <header><a class="name" href="#film">Nightlong</a><a class="go" href="#reserve">Reserve a night</a></header>
+
+    <article class="open"><h1>Dinner starts at sunset and ends at sunrise</h1><p>One table in a field. Six courses, each made to match the sky above it.</p><a class="go" id="start" href="#film">Sit down</a></article>
+    <article><span class="hour" data-p=".14"></span><h2>Tomatoes, still warm from the sun</h2><p>Picked an hour before you arrive. Basil, salt, the first oil of the year.</p></article>
+    <article><span class="hour" data-p=".29"></span><h2>Beetroot and blackcurrant</h2><p>Served as the sky turns the same purple. This is when we light the candles.</p></article>
+    <article><span class="hour" data-p=".43"></span><h2>Black broth with drops of gold oil</h2><p>Mushrooms, burnt onion, thyme. Lean over the bowl and look at it before you eat.</p></article>
+    <article class="open stars"><h2>Nobody serves anything for a while</h2><p>The stars are moving. Scroll slowly and watch them draw circles.</p></article>
+    <article><span class="hour" data-p=".65"></span><h2>One scallop on black rice</h2><p>It arrives when the moon clears the hill. The rice is cooked in squid ink.</p></article>
+    <article><span class="hour" data-p=".79"></span><h2>Frozen milk and blueberries</h2><p>The coldest hour, just before light. We bring out blankets with the spoons.</p></article>
+    <article><span class="hour" data-p=".925"></span><h2>An egg, the moment the sun is up</h2><p>Fried in butter, on bread baked while you were eating. Then coffee.</p></article>
+    <article class="open"><h2>Good morning</h2><p>The candles have burnt out. The bus back to town leaves in half an hour.</p><a class="go" href="#reserve">Reserve a night</a></article>
+
+    <nav id="clock" aria-label="Courses by hour">
+      <div class="wax"><i class="flame"></i><span id="now" aria-hidden="true"></span></div>
+      <ol>
+        <li style="--at:.14"><a href="#film"><span>Tomatoes</span></a></li>
+        <li style="--at:.29"><a href="#film"><span>Beetroot</span></a></li>
+        <li style="--at:.43"><a href="#film"><span>Broth</span></a></li>
+        <li style="--at:.65"><a href="#film"><span>Scallop</span></a></li>
+        <li style="--at:.79"><a href="#film"><span>Frozen milk</span></a></li>
+        <li style="--at:.925"><a href="#film"><span>Egg</span></a></li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <section id="reserve">
+    <div class="ask">
+      <h2>Light a candle, choose your night</h2>
+      <p>There is one for every Saturday from April to October, cut to burn from sunset to sunrise. The taller the candle, the longer the dinner.</p>
+    </div>
+    <form id="book">
+      <div id="row">
+        <canvas id="candles" aria-hidden="true"></canvas>
+        <p id="tag" aria-hidden="true"></p>
+        <input type="range" id="night" min="0" step="1" aria-label="Saturday, from April to October">
+      </div>
+      <div id="cloth">
+        <div class="months" aria-hidden="true"></div>
+        <p id="say2" aria-live="polite"></p>
+        <div id="deal">
+          <div class="seats"><button type="button" id="less" aria-label="One seat fewer">−</button><output id="n"></output><button type="button" id="more" aria-label="One seat more">+</button><input type="hidden" id="seats" value="2"></div>
+          <output id="total"></output>
+          <button class="go">Reserve this night</button>
+        </div>
+        <p id="each"></p>
+        <p id="sent" tabindex="-1" role="status" hidden>Nothing was booked. Nightlong is a design concept, so the field and the dinner are invented.</p>
+      </div>
+    </form>
+  </section>
+  <section id="know">
+    <img data-photo="4" alt=""><img data-photo="1" alt=""><img data-photo="6" alt=""><img data-photo="2" alt="">
+    <div>
+      <h2>Before you stay up with us</h2>
+      <h3><button aria-expanded="true" aria-controls="a1">Can I leave early?</button></h3>
+      <div class="a on" id="a1"><p>Yes. A car goes to town at midnight and again at three. You pay only for the hours you stayed.</p></div>
+      <h3><button aria-expanded="false" aria-controls="a2">What if it rains?</button></h3>
+      <div class="a" id="a2"><p>We call you by noon. You can move to another Saturday or have your money back.</p></div>
+      <h3><button aria-expanded="false" aria-controls="a3">What should I wear?</button></h3>
+      <div class="a" id="a3"><p>Flat shoes and a warm layer. The field drops to about eleven degrees before dawn, even in July.</p></div>
+      <h3><button aria-expanded="false" aria-controls="a4">What about allergies?</button></h3>
+      <div class="a" id="a4"><p>Tell us when you reserve. Every course has a version without meat, fish, dairy or gluten.</p></div>
+    </div>
+    <footer>Nightlong is a fictional restaurant, made as a design concept.</footer>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

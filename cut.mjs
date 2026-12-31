@@ -1,0 +1,17 @@
+// Cuts the real candle, its holder and a real flame out of the photographs.
+import puppeteer from 'puppeteer-core'; import fs from 'fs';
+const [T] = process.argv.slice(2), uri = f => 'data:image/png;base64,' + fs.readFileSync(`${T}/${f}`).toString('base64');
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true }), g = await b.newPage();
+const out = await g.evaluate(async (cu, fu, cl) => {
+  const im = async u => { const i = new Image(); i.src = u; await i.decode(); return i; }, c = await im(cu), f = await im(fu), k = await im(cl);
+  const cut = (src, pts, s, [x, y, w, h], feather, up = 1) => { const m = document.createElement('canvas'), o = document.createElement('canvas'); m.width = o.width = w * up; m.height = o.height = h * up; const q = m.getContext('2d'), z = o.getContext('2d');
+    z.imageSmoothingQuality = 'high'; q.filter = `blur(${feather * up}px)`; q.beginPath(); pts.forEach(([a, d], i) => q[i ? 'lineTo' : 'moveTo']((a / s - x) * up, (d / s - y) * up)); q.closePath(); q.fill(); z.drawImage(src, -x * up, -y * up, src.width * up, src.height * up); z.globalCompositeOperation = 'destination-in'; z.drawImage(m, 0, 0); return o; };
+  const body = cut(c, [[588, 368], [600, 386], [650, 378], [690, 374], [720, 356], [812, 347], [819, 362], [816, 500], [814, 800], [811, 1222], [576, 1222], [574, 1000], [576, 815], [562, 790], [567, 700], [575, 620], [577, 530], [594, 450], [595, 420], [587, 392]], 3, [184, 112, 94, 295], .5, 2);
+  const wick = cut(c, [[672, 262], [690, 258], [712, 280], [720, 320], [716, 378], [695, 378], [690, 310], [675, 272]], 3, [184, 80, 94, 50], .4, 2);
+  const holder = cut(c, [[458, 1203], [520, 1187], [572, 1192], [700, 1200], [817, 1188], [890, 1189], [934, 1212], [900, 1230], [858, 1245], [835, 1290], [825, 1400], [819, 1510], [829, 1545], [824, 1580], [787, 1625], [759, 1670], [753, 1720], [767, 1770], [773, 1800], [778, 1860], [800, 1910], [850, 1965], [915, 2030], [850, 2050], [700, 2058], [560, 2048], [450, 2022], [520, 1975], [578, 1910], [593, 1850], [607, 1800], [609, 1775], [627, 1720], [629, 1670], [603, 1620], [563, 1580], [553, 1545], [573, 1510], [569, 1400], [563, 1300], [543, 1255], [482, 1229]], 3, [148, 390, 168, 300], .6, 2);
+  const flame = cut(f, [[352, 268], [372, 300], [388, 340], [402, 420], [410, 540], [419, 640], [412, 715], [396, 768], [330, 768], [306, 700], [294, 600], [299, 450], [316, 345], [334, 296]], 4, [64, 58, 50, 140], 1.1, 3);
+  const cloth = document.createElement('canvas'); cloth.width = k.width * 2; cloth.height = k.height; const z = cloth.getContext('2d'); z.drawImage(k, 0, 0); z.scale(-1, 1); z.drawImage(k, -k.width * 2, 0);
+  return { body: body.toDataURL('image/webp', .92), wick: wick.toDataURL('image/webp', .92), holder: holder.toDataURL('image/webp', .92), flame: flame.toDataURL('image/webp', .92), cloth: cloth.toDataURL('image/webp', .82) };
+}, uri('h8.png'), uri('f6.png'), uri('cloth.png'));
+for (const [n, d] of Object.entries(out)) fs.writeFileSync(`img/${n}.webp`, Buffer.from(d.split(',')[1], 'base64'));
+await g.setViewport({ width: 1500, height: 900 }); await g.setContent(`<body style="margin:0;background:#122038">${['body', 'wick', 'holder', 'flame'].map(n => `<img src="${out[n]}" style="height:560px;margin:10px">`).join('')}<img src="${out.cloth}" style="width:1500px;display:block"></body>`); await g.screenshot({ path: `${T}/cut.png` }); await b.close();

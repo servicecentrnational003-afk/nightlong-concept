@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core'; import { pathToFileURL } from 'url';
+const url = pathToFileURL(import.meta.dirname + '/index.html').href, wait = t => new Promise(r => setTimeout(r, t)), exe = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const run = async (name, args, fn, reduce) => { const b = await puppeteer.launch({ executablePath: exe, headless: true, args }), g = await b.newPage(); const err = []; g.on('pageerror', e => err.push(e.message)); g.on('console', m => m.type() === 'error' && err.push(m.text().slice(0, 160)));
+  await g.setViewport({ width: 1280, height: 720 }); if (reduce) await g.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await g.goto(url); await g.waitForSelector('html.ready'); console.log(name, JSON.stringify(await fn(g)), 'errors:', JSON.stringify(err)); await b.close(); };
+const gpu = ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11'], T = (g, s) => g.$eval(s, e => e.textContent), title = g => g.$eval('#stage article.on :is(h1,h2)', e => e.textContent).catch(() => null);
+await run('normal', gpu, async g => { const o = {};
+  await g.click('#start'); await wait(4500); o.start = await title(g);
+  await g.focus('#clock li:nth-child(4) a'); await g.keyboard.press('Enter'); await wait(5000); o.clock = await title(g); o.now = await T(g, '#now');
+  await g.click('header .go'); await wait(3500); o.reserveTop = await g.$eval('#reserve', e => Math.round(e.getBoundingClientRect().top));
+  await g.focus('#night'); for (let i = 0; i < 19; i++) await g.keyboard.press('ArrowRight'); for (let i = 0; i < 9; i++) await g.click('#more');
+  o.say = await T(g, '#say2'); o.tag = await T(g, '#tag'); o.each = await T(g, '#each'); o.n = await T(g, '#n'); o.total = await T(g, '#total');
+  await g.click('#book .go'); o.sent = await g.$eval('#sent', e => !e.hidden); await g.click('#know h3:nth-of-type(3) button'); await wait(700); o.q = await g.evaluate(() => [...document.querySelectorAll('.a.on')].map(e => e.id + ':' + e.offsetHeight + ':' + document.querySelectorAll('#know img')[2].classList.contains('on')));
+  const bx = await (await g.$('#night')).boundingBox(); await g.evaluate(() => document.querySelector('#row').scrollIntoView()); const b2 = await (await g.$('#night')).boundingBox(); await g.mouse.click(b2.x + b2.width * .1, b2.y + 200); o.clicked = await T(g, '#say2');
+  o.overflow = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth); return o; });
+await run('reduced', gpu, async g => { await g.click('#start'); await wait(900); return title(g); }, true);
+await run('no webgl', ['--disable-gpu', '--disable-3d-apis'], async g => { await g.evaluate(() => scrollTo(0, .64 * (document.querySelector('#film').offsetHeight - innerHeight))); await wait(500); return title(g); });
